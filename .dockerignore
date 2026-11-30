@@ -1,0 +1,13 @@
+/.git
+/.opencode
+/md
+/pdf
+/README.pdf
+/.env*
+/vendor
+/var
+/.phpunit.cache
+/.snapshot.tar
+/.emc-tree
+*.pem
+*.key

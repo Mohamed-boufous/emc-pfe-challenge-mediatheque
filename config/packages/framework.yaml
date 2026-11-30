@@ -1,0 +1,17 @@
+framework:
+  secret: '%env(APP_SECRET)%'
+  default_locale: fr
+  session:
+    cookie_secure: auto
+    cookie_httponly: true
+    cookie_samesite: lax
+  csrf_protection: true
+  form: true
+  validation: {enable_attributes: true}
+  property_info: {with_constructor_extractor: true}
+
+when@test:
+  framework:
+    test: true
+    session:
+      storage_factory_id: session.storage.factory.mock_file

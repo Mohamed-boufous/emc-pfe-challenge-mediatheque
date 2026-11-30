@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+
+if [ ! -f .env.docker ]; then
+    umask 077
+    temporary=$(mktemp .env.docker.XXXXXX)
+    trap 'rm -f -- "$temporary"' EXIT HUP INT TERM
+    {
+        echo 'APP_PORT=8088'
+        echo 'APP_DEMO=1'
+        printf 'APP_SECRET=%s\n' "$(openssl rand -hex 32)"
+        printf 'DB_PASSWORD=%s\n' "$(openssl rand -hex 24)"
+        printf 'DB_ROOT_PASSWORD=%s\n' "$(openssl rand -hex 24)"
+        printf 'DEMO_PASSWORD=%s\n' "$(openssl rand -hex 12)"
+    } > "$temporary"
+    ln "$temporary" .env.docker || test -f .env.docker
+fi

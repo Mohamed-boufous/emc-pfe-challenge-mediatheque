@@ -1,0 +1,13 @@
+/.opencode/
+/md/
+/pdf/
+/README.pdf
+/.env*
+!/.env.example
+/vendor/
+/var/
+/.phpunit.cache/
+/.snapshot.tar
+*.pem
+*.key
+*.sql.gz

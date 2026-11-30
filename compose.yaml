@@ -1,0 +1,84 @@
+name: emc-mediatheques
+
+x-mysql: &mysql
+  image: mysql:8.4
+  environment: &mysql-env
+    MYSQL_USER: bibliotheque
+    MYSQL_PASSWORD: ${DB_PASSWORD:?Run bin/configure-demo first}
+    MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Run bin/configure-demo first}
+  healthcheck:
+    test: [CMD, mysqladmin, ping, -h, 127.0.0.1, --silent]
+    interval: 3s
+    timeout: 3s
+    retries: 35
+
+services:
+  db:
+    <<: *mysql
+    environment:
+      <<: *mysql-env
+      MYSQL_DATABASE: mediatheques
+    volumes:
+      - database:/var/lib/mysql
+
+  app:
+    build:
+      context: .
+      target: app
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: '0'
+      APP_SECRET: ${APP_SECRET:?Run bin/configure-demo first}
+      APP_DEMO: ${APP_DEMO:-0}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      OPEN_LIBRARY_USER_AGENT: ${OPEN_LIBRARY_USER_AGENT:-EMC-Mediatheques/1.0}
+      DB_HOST: db
+      DB_NAME: mediatheques
+      DB_USER: bibliotheque
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${APP_PORT:-8088}:80'
+    healthcheck:
+      test: [CMD, php, -r, "exit(@file_get_contents('http://127.0.0.1/health') === false ? 1 : 0);"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  test-db:
+    <<: *mysql
+    profiles: [test]
+    environment:
+      <<: *mysql-env
+      MYSQL_DATABASE: mediatheques_test
+    tmpfs:
+      - /var/lib/mysql
+
+  test:
+    build:
+      context: .
+      target: runtime
+    profiles: [test]
+    environment:
+      APP_ENV: test
+      APP_DEBUG: '0'
+      APP_SECRET: ${APP_SECRET}
+      APP_DEMO: '0'
+      OPEN_LIBRARY_USER_AGENT: EMC-Mediatheques/test
+      DB_HOST: test-db
+      DB_NAME: mediatheques_test
+      DB_USER: bibliotheque
+      DB_PASSWORD: ${DB_PASSWORD}
+      COMPOSER_ALLOW_SUPERUSER: '1'
+      COMPOSER_HOME: /tmp/composer
+    volumes:
+      - .:/app
+    depends_on:
+      test-db:
+        condition: service_healthy
+    command: [sh, bin/test]
+
+volumes:
+  database:

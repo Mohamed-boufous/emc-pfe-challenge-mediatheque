@@ -1,0 +1,16 @@
+doctrine:
+  dbal:
+    driver: pdo_mysql
+    host: '%env(DB_HOST)%'
+    dbname: '%env(DB_NAME)%'
+    user: '%env(DB_USER)%'
+    password: '%env(DB_PASSWORD)%'
+    server_version: '8.4.0'
+    charset: utf8mb4
+  orm:
+    mappings:
+      App:
+        type: attribute
+        dir: '%kernel.project_dir%/src/Entity'
+        prefix: App\Entity
+    naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
