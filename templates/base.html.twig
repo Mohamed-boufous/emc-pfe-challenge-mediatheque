@@ -10,7 +10,11 @@
     <a class="skip" href="#main">Aller au contenu</a>
     <header class="top"><nav class="frame nav" aria-label="Navigation principale">
         <a class="brand" href="/"><span aria-hidden="true">▤</span> Médiathèques</a>
-        {% if is_granted('ROLE_LIBRARIAN') %}<a href="{{ path('staff') }}">Circulation</a> <a href="{{ path('admin') }}">Administration</a>{% endif %}
+        {% if is_granted('ROLE_LIBRARIAN') %}
+            <a href="{{ path('staff') }}">Circulation</a>
+            <a href="{{ path('staff_reports') }}">Statistiques</a>
+            <a href="{{ path('admin') }}">Administration</a>
+        {% endif %}
         {% if is_granted('ROLE_MEMBER') %}<a href="{{ path('member_dashboard') }}">Mes emprunts</a>{% endif %}
         {% block navigation %}{% endblock %}
         {% if app.user %}

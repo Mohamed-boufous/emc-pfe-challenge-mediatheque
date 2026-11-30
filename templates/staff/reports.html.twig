@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+{% block title %}Statistiques{% endblock %}
+{% block body %}
+    <header class="hero">
+        <p class="overline">Pilotage du réseau</p>
+        <h1>Statistiques</h1>
+        <nav class="inline" aria-label="Période des statistiques">
+            {% for option in [30, 90, 365] %}<a class="badge {{ option == days ? 'good' }}" href="{{ path('staff_reports', {jours: option}) }}" {{ option == days ? 'aria-current="page"' }}>{{ option }} jours</a>{% endfor %}
+        </nav>
+    </header>
+    <div class="grid">
+        <section class="panel"><h2>Prêts sur la période</h2><p class="metric">{{ loans }}</p><p>Du {{ start|date('d/m/Y', 'Africa/Casablanca') }} au {{ end|date('d/m/Y', 'Africa/Casablanca') }}.</p></section>
+        <section class="panel"><h2>Taux de rotation</h2><p class="metric">{{ rotation is null ? '—' : rotation|number_format(2, ',', ' ') }}</p><p>Prêts par exemplaire en état au moment du rapport ({{ copies }}).</p></section>
+        <section class="panel"><h2>Œuvres jamais empruntées</h2><p class="metric">{{ neverTotal }}</p><p>Œuvres ayant au moins un exemplaire et aucun prêt dans l’historique.</p></section>
+    </div>
+    <div class="grid">
+        <section class="panel"><h2>Les plus empruntées</h2>
+            {% if top %}<ol>{% for work in top %}<li><a href="{{ path('catalog_detail', {id: work.id}) }}">{{ work.title }}</a> — {{ work.loans }} prêt(s)</li>{% endfor %}</ol>{% else %}<p>Aucun prêt sur cette période.</p>{% endif %}
+        </section>
+        <section class="panel"><h2>Jamais empruntées</h2>
+            {% if never %}<ul>{% for work in never %}<li><a href="{{ path('catalog_detail', {id: work.id}) }}">{{ work.title }}</a></li>{% endfor %}</ul>{% else %}<p>Aucune œuvre dans cette catégorie.</p>{% endif %}
+            {% if neverTotal > never|length %}<p class="muted">20 premières œuvres affichées.</p>{% endif %}
+        </section>
+    </div>
+{% endblock %}
