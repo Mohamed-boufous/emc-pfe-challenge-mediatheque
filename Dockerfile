@@ -17,4 +17,5 @@ RUN mkdir -p var/cache var/log public/bundles/easyadmin \
     && cp -a vendor/easycorp/easyadmin-bundle/public/. public/bundles/easyadmin/ \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && a2enmod headers \
+    && printf 'ServerName localhost\n' > /etc/apache2/conf-enabled/mediatheques-server-name.conf \
     && chown -R www-data:www-data var
