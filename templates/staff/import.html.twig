@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+{% block title %}Importer par ISBN{% endblock %}
+{% block body %}
+    <header class="hero"><p class="overline">Enrichir le catalogue</p><h1>Importer par ISBN</h1><p>Open Library fournit les métadonnées. Une fiche déjà enregistrée est conservée telle quelle.</p></header>
+    <section class="panel" aria-label="Import Open Library">
+        {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+        <form method="post" class="stack">
+            <input type="hidden" name="_token" value="{{ csrf_token('isbn-import') }}">
+            <label>ISBN (un par ligne, {{ limit }} au maximum) <textarea name="isbns" rows="5" maxlength="2048" required>{{ raw }}</textarea></label>
+            <label>Identifiant d’une œuvre existante (facultatif, import unitaire)
+                <input type="number" min="1" step="1" name="work" value="{{ workId }}" aria-describedby="work-help">
+            </label>
+            <p id="work-help" class="muted">L’identifiant est le dernier numéro dans l’adresse de la fiche du catalogue.</p>
+            <button>Importer</button>
+        </form>
+    </section>
+    {% if results %}
+        {% set labels = {created: 'Édition créée', existing: 'Édition locale conservée', invalid: 'ISBN invalide', missing: 'Fiche absente ou sans titre', unavailable: 'Service indisponible'} %}
+        <section class="panel"><h2>Résultats</h2><div class="table-scroll"><table>
+            <thead><tr><th scope="col">Saisie</th><th scope="col">ISBN normalisé</th><th scope="col">Résultat</th><th scope="col">Catalogue</th></tr></thead>
+            <tbody>{% for result in results %}<tr><td>{{ result.input }}</td><td>{{ result.isbn ?? '—' }}</td><td>{{ labels[result.status] }}</td><td>{% if result.workId %}<a href="{{ path('catalog_detail', {id: result.workId}) }}">Ouvrir la fiche</a>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
+        </table></div></section>
+    {% endif %}
+{% endblock %}

@@ -2,7 +2,7 @@
 {% from 'ui/circulation.html.twig' import condition, hold, dateTime %}
 {% block title %}Circulation{% endblock %}
 {% block body %}
-    <header class="hero"><p class="overline">Espace bibliothécaire</p><h1>Circulation</h1><p>Enregistrez les prêts, les retours et les mouvements entre sites.</p></header>
+    <header class="hero"><p class="overline">Espace bibliothécaire</p><h1>Circulation</h1><p>Enregistrez les prêts, les retours et les mouvements entre sites.</p><a href="{{ path('staff_import') }}">Importer des éditions par ISBN</a></header>
     <div class="grid">
         <section class="panel" aria-labelledby="borrow-title">
             <h2 id="borrow-title">Nouveau prêt</h2>
