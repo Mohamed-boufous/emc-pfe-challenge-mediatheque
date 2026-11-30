@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller\Admin;
+
+use App\Entity\Copy;
+use App\Entity\Edition;
+use App\Entity\MembershipPlan;
+use App\Entity\Site;
+use App\Entity\User;
+use App\Entity\Work;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
+use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
+use Symfony\Component\HttpFoundation\Response;
+
+#[AdminDashboard(routePath: '/admin', routeName: 'admin')]
+final class DashboardController extends AbstractDashboardController
+{
+    public function __construct(private readonly AdminUrlGenerator $urls)
+    {
+    }
+
+    public function index(): Response
+    {
+        return $this->redirect($this->urls->setController(WorkCrudController::class)->generateUrl());
+    }
+
+    public function configureDashboard(): Dashboard
+    {
+        return Dashboard::new()->setTitle('Médiathèques — administration')->disableDarkMode();
+    }
+
+    public function configureMenuItems(): iterable
+    {
+        yield MenuItem::linkToUrl('Retour au catalogue', 'fa fa-arrow-left', '/');
+        yield MenuItem::linkToCrud('Œuvres', 'fa fa-book', Work::class);
+        yield MenuItem::linkToCrud('Éditions', 'fa fa-layer-group', Edition::class);
+        yield MenuItem::linkToCrud('Exemplaires', 'fa fa-barcode', Copy::class);
+        yield MenuItem::linkToCrud('Sites', 'fa fa-location-dot', Site::class);
+        if ($this->isGranted(User::ADMIN)) {
+            yield MenuItem::linkToCrud('Formules', 'fa fa-id-card', MembershipPlan::class);
+            yield MenuItem::linkToCrud('Comptes', 'fa fa-users', User::class);
+        }
+    }
+}
