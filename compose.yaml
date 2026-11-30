@@ -75,6 +75,8 @@ services:
       COMPOSER_HOME: /tmp/composer
     volumes:
       - .:/app
+    tmpfs:
+      - /app/var:mode=1777
     depends_on:
       test-db:
         condition: service_healthy
