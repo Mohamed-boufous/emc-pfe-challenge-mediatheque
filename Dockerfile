@@ -13,6 +13,8 @@ COPY docker/site.conf /etc/apache2/sites-available/000-default.conf
 COPY composer.json composer.lock ./
 RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-scripts --no-interaction --prefer-dist --no-progress
 COPY . .
-RUN mkdir -p var/cache var/log public/bundles \
-    && APP_ENV=prod APP_SECRET=build-only php bin/console assets:install public --no-interaction \
+RUN mkdir -p var/cache var/log public/bundles/easyadmin \
+    && cp -a vendor/easycorp/easyadmin-bundle/public/. public/bundles/easyadmin/ \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && a2enmod headers \
     && chown -R www-data:www-data var

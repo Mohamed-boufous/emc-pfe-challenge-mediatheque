@@ -5,3 +5,4 @@ cd "$(dirname "$0")/.."
 sh bin/configure-demo
 docker compose --env-file .env.docker up --build --wait db app
 docker compose --env-file .env.docker exec -T --user www-data app php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+docker compose --env-file .env.docker exec -T --user www-data app php bin/console app:demo:load --no-interaction

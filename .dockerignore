@@ -9,5 +9,8 @@
 /.phpunit.cache
 /.snapshot.tar
 /.emc-tree
+/tests
+/docs
+/phpunit.xml.dist
 *.pem
 *.key

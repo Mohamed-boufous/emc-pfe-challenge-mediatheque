@@ -66,6 +66,7 @@ services:
       APP_DEBUG: '0'
       APP_SECRET: ${APP_SECRET}
       APP_DEMO: '0'
+      DEMO_PASSWORD: ''
       OPEN_LIBRARY_USER_AGENT: EMC-Mediatheques/test
       DB_HOST: test-db
       DB_NAME: mediatheques_test
