@@ -10,6 +10,7 @@
     <a class="skip" href="#main">Aller au contenu</a>
     <header class="top"><nav class="frame nav" aria-label="Navigation principale">
         <a class="brand" href="/"><span aria-hidden="true">▤</span> Médiathèques</a>
+        {% if is_granted('ROLE_LIBRARIAN') %}<a href="{{ path('staff') }}">Circulation</a> <a href="{{ path('admin') }}">Administration</a>{% endif %}
         {% block navigation %}{% endblock %}
         {% if app.user %}
             <form action="{{ path('logout') }}" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button class="quiet">Déconnexion</button></form>

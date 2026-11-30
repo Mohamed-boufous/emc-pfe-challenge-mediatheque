@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+{% from 'ui/circulation.html.twig' import condition, hold, dateTime %}
+{% block title %}Circulation{% endblock %}
+{% block body %}
+    <header class="hero"><p class="overline">Espace bibliothécaire</p><h1>Circulation</h1><p>Enregistrez les prêts, les retours et les mouvements entre sites.</p></header>
+    <div class="grid">
+        <section class="panel" aria-labelledby="borrow-title">
+            <h2 id="borrow-title">Nouveau prêt</h2>
+            <form action="{{ path('staff_action', {action: 'borrow'}) }}" method="post" class="stack">
+                <input type="hidden" name="_token" value="{{ csrf_token('staff-action') }}">
+                <label>Code d’inventaire <input name="barcode" maxlength="40" required></label>
+                <label>Adresse de l’adhérent <input name="email" type="email" maxlength="180" required></label>
+                <button>Enregistrer le prêt</button>
+            </form>
+        </section>
+        <section class="panel" aria-labelledby="move-title">
+            <h2 id="move-title">Transfert entre sites</h2>
+            <form action="{{ path('staff_action', {action: 'move'}) }}" method="post" class="stack">
+                <input type="hidden" name="_token" value="{{ csrf_token('staff-action') }}">
+                <label>Code d’inventaire <input name="barcode" maxlength="40" required></label>
+                <label>Site destinataire <select name="site" required><option value="">Sélectionner…</option>{% for site in sites %}<option value="{{ site.id }}">{{ site.name }}</option>{% endfor %}</select></label>
+                <button>Transférer</button>
+            </form>
+        </section>
+        <section class="panel" aria-labelledby="condition-title">
+            <h2 id="condition-title">État d’un exemplaire</h2>
+            <form action="{{ path('staff_action', {action: 'condition'}) }}" method="post" class="stack">
+                <input type="hidden" name="_token" value="{{ csrf_token('staff-action') }}">
+                <label>Code d’inventaire <input name="barcode" maxlength="40" required></label>
+                {{ condition('En état') }}
+                <button>Mettre à jour l’état</button>
+            </form>
+        </section>
+    </div>
+    <section class="panel">
+        <h2>Prêts en cours</h2>
+        {% if loans is empty %}<p>Aucun prêt ouvert sur cette page.</p>{% else %}
+            <div class="table-scroll"><table>
+                <thead><tr><th scope="col">Exemplaire</th><th scope="col">Adhérent</th><th scope="col">Échéance</th><th scope="col">Actions</th></tr></thead>
+                <tbody>{% for loan in loans %}
+                    <tr><td>{{ loan.copy.barcode }}<br>{{ loan.copy.edition.work.title }}</td><td>{{ loan.member.name }}</td>
+                        <td>{{ dateTime(loan.dueAt) }}{% if loan.dueAt < now %}<br><span class="badge">En retard</span>{% endif %}</td>
+                        <td class="actions">
+                            <form action="{{ path('staff_action', {action: 'return'}) }}" method="post" class="inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('staff-action') }}"><input type="hidden" name="id" value="{{ loan.id }}">
+                                {{ condition('Rendu en état') }}<button>Clôturer</button>
+                            </form>
+                            {% if not loan.renewedAt and loan.dueAt > now %}
+                                <form action="{{ path('staff_action', {action: 'renew'}) }}" method="post">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('staff-action') }}"><input type="hidden" name="id" value="{{ loan.id }}"><button class="quiet">Prolonger</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}</tbody>
+            </table></div>
+        {% endif %}
+        <div class="inline pagination">
+            {% if loanPage > 1 %}<a href="{{ path('staff', {prets: loanPage - 1, reservations: holdPage}) }}">Prêts précédents</a>{% endif %}
+            {% if moreLoans %}<a href="{{ path('staff', {prets: loanPage + 1, reservations: holdPage}) }}">Prêts suivants</a>{% endif %}
+        </div>
+    </section>
+    <section class="panel">
+        <h2>Réservations en cours</h2>
+        {% if holds is empty %}<p>Aucune réservation sur cette page.</p>{% else %}
+            <div class="table-scroll"><table>
+                <thead><tr><th scope="col">Œuvre</th><th scope="col">Adhérent</th><th scope="col">État</th><th scope="col">Actions</th></tr></thead>
+                <tbody>{% for reservation in holds %}
+                    <tr><td>{{ reservation.work.title }}</td><td>{{ reservation.member.name }}</td><td>{{ hold(reservation, now) }}</td><td>
+                        <div class="inline">
+                            <form action="{{ path('staff_action', {action: 'refresh'}) }}" method="post">
+                                <input type="hidden" name="_token" value="{{ csrf_token('staff-action') }}"><input type="hidden" name="id" value="{{ reservation.work.id }}"><button class="quiet">Actualiser la file</button>
+                            </form>
+                            <form action="{{ path('staff_action', {action: 'cancel'}) }}" method="post">
+                                <input type="hidden" name="_token" value="{{ csrf_token('staff-action') }}"><input type="hidden" name="id" value="{{ reservation.id }}"><button class="quiet">Annuler</button>
+                            </form>
+                        </div>
+                    </td></tr>
+                {% endfor %}</tbody>
+            </table></div>
+        {% endif %}
+        <div class="inline pagination">
+            {% if holdPage > 1 %}<a href="{{ path('staff', {prets: loanPage, reservations: holdPage - 1}) }}">Réservations précédentes</a>{% endif %}
+            {% if moreHolds %}<a href="{{ path('staff', {prets: loanPage, reservations: holdPage + 1}) }}">Réservations suivantes</a>{% endif %}
+        </div>
+    </section>
+    <section class="panel">
+        <h2>Derniers transferts</h2>
+        <ul>{% for move in transfers %}<li>{{ move.copy.barcode }} : {{ move.fromSite.name }} → {{ move.toSite.name }} · {{ dateTime(move.movedAt) }}</li>{% else %}<li>Aucun transfert enregistré.</li>{% endfor %}</ul>
+    </section>
+{% endblock %}
