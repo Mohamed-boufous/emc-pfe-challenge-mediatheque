@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ work.title }}{% endblock %}
+{% block body %}
+    <header class="hero">
+        <a href="{{ path('catalog') }}">← Catalogue</a>
+        <p class="overline">{{ labels[work.kind] }}</p>
+        <h1>{{ work.title }}</h1>
+        {% if work.summary %}<p>{{ work.summary }}</p>{% endif %}
+    </header>
+    <div class="grid">
+        <section class="panel">
+            <h2>Exemplaires par site</h2>
+            <ul>{% for site in work.sites %}<li>{{ site.name }} : {{ site.available }} en rayon sur {{ site.copies }}</li>{% else %}<li>Pas encore d’exemplaire enregistré.</li>{% endfor %}</ul>
+            <p class="muted">Les réservations sont traitées dans leur ordre d’arrivée. Le lieu de retrait dépend de l’exemplaire attribué.</p>
+            {% if is_granted('ROLE_MEMBER') %}
+                <form action="{{ path('member_action', {action: 'reserver', id: work.id}) }}" method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('member-reserver-' ~ work.id) }}">
+                    <button>Réserver cette œuvre</button>
+                </form>
+            {% elseif not app.user %}
+                <a href="{{ path('login') }}">Connectez-vous pour réserver</a>
+            {% endif %}
+        </section>
+        <section class="panel">
+            <h2>Éditions</h2>
+            {% set roles = {author: 'Auteur', translator: 'Traducteur', illustrator: 'Illustrateur'} %}
+            {% for edition in work.editions %}
+                <article class="title-row">
+                    {% if edition.cover_url %}<img class="cover" src="{{ edition.cover_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+                    <div><h3>{{ edition.publisher ?? 'Édition ' ~ loop.index }}</h3>
+                        {% if edition.isbn %}<p>ISBN {{ edition.isbn }}</p>{% endif %}
+                        {% if edition.contributors %}<ul>{% for contributor in edition.contributors %}<li>{{ contributor.name }} · {{ roles[contributor.role] }}</li>{% endfor %}</ul>{% endif %}
+                    </div>
+                </article>
+            {% else %}<p>Aucune édition enregistrée.</p>{% endfor %}
+        </section>
+    </div>
+{% endblock %}

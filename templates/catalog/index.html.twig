@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+{% block title %}Catalogue public{% endblock %}
+{% block body %}
+    <header class="hero">
+        <p class="overline">Réseau de médiathèques</p>
+        <h1>Explorez le catalogue</h1>
+        <p class="muted">Livres, bandes dessinées et DVD. Retrouvez les éditions et les exemplaires de nos deux sites.</p>
+    </header>
+    <section class="panel" aria-label="Recherche dans le catalogue">
+        <form class="search-form" action="{{ path('catalog') }}" method="get">
+            <label>Titre, contributeur ou ISBN <input type="search" name="q" value="{{ term }}" maxlength="100"></label>
+            <label>Support <select name="type"><option value="">Tous les supports</option>{% for label, value in kinds %}<option value="{{ value }}" {{ value == kind ? 'selected' }}>{{ label }}</option>{% endfor %}</select></label>
+            <button>Rechercher</button>
+        </form>
+    </section>
+    <h2>{{ total }} {{ total == 1 ? 'œuvre' : 'œuvres' }}</h2>
+    <div class="grid results">
+        {% for work in works %}
+            <article class="panel">
+                <div class="title-row">
+                    {% if work.cover_url %}<img class="cover" src="{{ work.cover_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+                    <div><p class="overline">{{ labels[work.kind] }}</p>
+                        <h3><a href="{{ path('catalog_detail', {id: work.id}) }}">{{ work.title }}</a></h3>
+                        <p><span class="badge {{ work.available > 0 ? 'good' }}">{{ work.available > 0 ? work.available ~ ' en rayon' : 'Aucun en rayon' }}</span></p>
+                    </div>
+                </div>
+                {% if work.summary %}<p class="muted">{{ work.summary|length > 135 ? work.summary|slice(0, 135) ~ '…' : work.summary }}</p>{% endif %}
+            </article>
+        {% else %}
+            <p>Aucune œuvre ne correspond à cette recherche. <a href="{{ path('catalog') }}">Réinitialiser les filtres</a>.</p>
+        {% endfor %}
+    </div>
+    {% if pages > 1 %}<nav class="inline pagination" aria-label="Pagination du catalogue">
+        {% if page > 1 %}<a href="{{ path('catalog', {q: term, type: kind, page: page - 1}) }}">Page précédente</a>{% endif %}
+        <span>Page {{ page }} sur {{ pages }}</span>
+        {% if page < pages %}<a href="{{ path('catalog', {q: term, type: kind, page: page + 1}) }}">Page suivante</a>{% endif %}
+    </nav>{% endif %}
+{% endblock %}
