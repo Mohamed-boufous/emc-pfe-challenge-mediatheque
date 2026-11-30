@@ -51,4 +51,39 @@ final class AdminTest extends WebTestCase
         $client->request('GET', $router->generate('admin_user_index'));
         self::assertResponseStatusCodeSame(403);
     }
+
+    public function testAdministratorCanCreateAPlanAndAReaderWithAHashedPassword(): void
+    {
+        $client = self::createClient();
+        $em = self::getContainer()->get('doctrine')->getManager();
+        DatabaseTestCase::clearTestDatabase($em);
+        $admin = new User();
+        $admin->name = 'Administration de test';
+        $admin->email = 'admin@example.test';
+        $admin->role = User::ADMIN;
+        $em->persist($admin);
+        $em->flush();
+        $client->loginUser($admin);
+
+        $crawler = $client->request('GET', '/admin/plan/new');
+        self::assertResponseIsSuccessful();
+        $client->submit($crawler->filter('form.ea-new-form')->form([
+            'MembershipPlan[name]' => 'Formule de test', 'MembershipPlan[maxLoans]' => '4', 'MembershipPlan[loanDays]' => '15',
+        ]));
+        self::assertResponseRedirects();
+        $id = self::getContainer()->get('doctrine')->getConnection()->fetchOne('SELECT id FROM membership_plan');
+
+        $crawler = $client->request('GET', '/admin/user/new');
+        self::assertResponseIsSuccessful();
+        $password = bin2hex(random_bytes(16));
+        $client->submit($crawler->filter('form.ea-new-form')->form([
+            'User[name]' => 'Lecteur fictif', 'User[email]' => 'membre@example.test', 'User[role]' => User::MEMBER,
+            'User[plan]' => (string) $id, 'User[plainPassword]' => $password,
+        ]));
+        self::assertResponseRedirects();
+        $user = self::getContainer()->get('doctrine')->getRepository(User::class)->findOneBy(['email' => 'membre@example.test']);
+        self::assertSame(4, $user->plan->maxLoans);
+        self::assertNotSame($password, $user->getPassword());
+        self::assertTrue(self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, $password));
+    }
 }
