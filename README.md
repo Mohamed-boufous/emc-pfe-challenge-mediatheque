@@ -4,7 +4,7 @@
 
 Deux médiathèques partagent un catalogue de livres, de bandes dessinées et de DVD. Les adhérents réservent une œuvre ; le personnel gère les exemplaires physiques, leurs prêts et leurs déplacements entre sites.
 
-[Guide d’installation](INSTALL.md) · [Modèle de données](docs/MODELE.md) · [Décisions métier](docs/DECISIONS.md)
+[Guide d’installation](INSTALL.md) · [Modèle de données](docs/MODELE.md) · [Décisions métier](docs/DECISIONS.md) · [Design](DESIGN.md)
 
 ## Démarrer la démonstration
 
