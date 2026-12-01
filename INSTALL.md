@@ -4,7 +4,7 @@
 
 ## Lancer l’application
 
-Prérequis : Docker en fonctionnement, le plugin `docker compose`, OpenSSL et un shell POSIX. Utiliser Linux, macOS ou WSL. Le premier démarrage télécharge les images et les dépendances ; PHP, Composer, Apache et MySQL s’exécutent dans Docker.
+Prérequis : Docker en fonctionnement, le plugin `docker compose`, OpenSSL et un shell POSIX. Utiliser Linux, macOS ou WSL. Le premier démarrage télécharge les images et les dépendances. Docker utilise Node pour compiler les feuilles de style avec Vite, puis Apache sert les fichiers compilés. PHP, Composer et MySQL s’exécutent aussi dans Docker.
 
 À la racine du dépôt, lancer :
 

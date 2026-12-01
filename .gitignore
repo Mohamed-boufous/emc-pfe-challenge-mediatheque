@@ -11,3 +11,5 @@
 *.pem
 *.key
 *.sql.gz
+/node_modules/
+/public/build/
