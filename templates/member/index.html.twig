@@ -2,44 +2,80 @@
 {% from 'ui/circulation.html.twig' import hold, dateTime %}
 {% block title %}Espace adhérent{% endblock %}
 {% block body %}
-    <header class="hero"><p class="overline">Espace adhérent</p><h1>Mes emprunts</h1><p>{{ app.user.name }} · {{ app.user.plan.name }} · {{ app.user.plan.maxLoans }} prêts simultanés</p></header>
+    <header class="hero hero--compact">
+        <p class="eyebrow">Espace adhérent</p>
+        <h1 class="hero-title">Mes emprunts</h1>
+        <p class="lead">{{ app.user.name }} · Formule {{ app.user.plan.name }}</p>
+        <p class="inline"><span class="badge badge--ready">{{ loans|length }} sur {{ app.user.plan.maxLoans }} prêts en cours</span><span class="badge">Durée de la formule : {{ app.user.plan.loanDays }} jours</span></p>
+    </header>
+
     <div class="grid">
-        <section class="panel">
-            <h2>Prêts en cours</h2>
-            {% for loan in loans %}
-                <article>
-                    <h3>{{ loan.copy.edition.work.title }}</h3>
-                    <p>À rendre le {{ dateTime(loan.dueAt) }}{% if loan.dueAt < now %} · <strong>En retard</strong>{% endif %}</p>
-                    {% if not loan.renewedAt and loan.dueAt > now %}
-                        <form action="{{ path('member_action', {action: 'prolonger', id: loan.id}) }}" method="post">
-                            <input type="hidden" name="_token" value="{{ csrf_token('member-prolonger-' ~ loan.id) }}"><button class="quiet">Demander une prolongation</button>
+        <section class="panel" aria-labelledby="holds-title">
+            <div class="panel-head"><h2 id="holds-title">Réservations</h2><span class="badge">{{ reservations|length }}</span></div>
+            {% set ready = reservations|filter(reservation => reservation.heldCopy and reservation.expiresAt > now) %}
+            {% set waiting = reservations|filter(reservation => not reservation.heldCopy or reservation.expiresAt <= now) %}
+            <div class="entry-list">
+                {% for reservation in ready|merge(waiting) %}
+                    <article class="list-entry">
+                        <h3><a href="{{ path('catalog_detail', {id: reservation.work.id}) }}">{{ reservation.work.title }}</a></h3>
+                        <div class="inline">{{ hold(reservation, now) }}</div>
+                        <form action="{{ path('member_action', {action: 'annuler', id: reservation.id}) }}" method="post">
+                            <input type="hidden" name="_token" value="{{ csrf_token('member-annuler-' ~ reservation.id) }}">
+                            <button class="btn btn-secondary">Annuler la réservation</button>
                         </form>
-                    {% endif %}
-                    {% if not loop.last %}<hr>{% endif %}
-                </article>
-            {% else %}<p>Vous n’avez aucun prêt ouvert.</p>{% endfor %}
+                    </article>
+                {% else %}
+                    <p class="muted">Vous n’avez aucune réservation en cours.</p>
+                    <a href="{{ path('catalog') }}">Parcourir le catalogue</a>
+                {% endfor %}
+            </div>
         </section>
-        <section class="panel">
-            <h2>Réservations</h2>
-            {% for reservation in reservations %}
-                <article><h3>{{ reservation.work.title }}</h3><p>{{ hold(reservation, now) }}</p>
-                    <form action="{{ path('member_action', {action: 'annuler', id: reservation.id}) }}" method="post">
-                        <input type="hidden" name="_token" value="{{ csrf_token('member-annuler-' ~ reservation.id) }}"><button class="quiet">Annuler la réservation</button>
-                    </form>
-                    {% if not loop.last %}<hr>{% endif %}
-                </article>
-            {% else %}<p>Vous n’avez aucune réservation en cours.</p>{% endfor %}
+
+        <section class="panel" aria-labelledby="loans-title">
+            <div class="panel-head"><h2 id="loans-title">Prêts en cours</h2><span class="badge">{{ loans|length }}</span></div>
+            <div class="entry-list">
+                {% for loan in loans %}
+                    <article class="list-entry">
+                        <h3><a href="{{ path('catalog_detail', {id: loan.copy.edition.work.id}) }}">{{ loan.copy.edition.work.title }}</a></h3>
+                        <div class="inline small">À rendre le {{ dateTime(loan.dueAt) }}{% if loan.dueAt < now %}<span class="badge badge--late">En retard</span>{% endif %}</div>
+                        {% if not loan.renewedAt and loan.dueAt > now %}
+                            <form action="{{ path('member_action', {action: 'prolonger', id: loan.id}) }}" method="post">
+                                <input type="hidden" name="_token" value="{{ csrf_token('member-prolonger-' ~ loan.id) }}">
+                                <button class="btn btn-secondary">Demander une prolongation</button>
+                            </form>
+                        {% elseif loan.renewedAt %}
+                            <span class="small muted">Déjà prolongé</span>
+                        {% endif %}
+                    </article>
+                {% else %}<p class="muted">Vous n’avez aucun prêt ouvert.</p>{% endfor %}
+            </div>
         </section>
     </div>
-    <section class="panel">
-        <h2>Historique des prêts</h2>
-        {% if history %}<div class="table-scroll"><table>
-            <thead><tr><th scope="col">Œuvre</th><th scope="col">Clôturé le</th><th scope="col">Motif</th><th scope="col">Pénalité</th></tr></thead>
-            <tbody>{% for loan in history %}<tr><td>{{ loan.copy.edition.work.title }}</td><td>{{ dateTime(loan.closedAt) }}</td><td>{{ {returned: 'Rendu', lost: 'Perdu', damaged: 'Abîmé'}[loan.outcome] }}</td><td>{{ (loan.penaltyCents / 100)|number_format(2, ',', ' ') }} MAD</td></tr>{% endfor %}</tbody>
-        </table></div>{% else %}<p>Votre historique est vide sur cette page.</p>{% endif %}
-        <div class="inline pagination">
-            {% if page > 1 %}<a href="{{ path('member_dashboard', {historique: page - 1}) }}">Historique précédent</a>{% endif %}
-            {% if more %}<a href="{{ path('member_dashboard', {historique: page + 1}) }}">Historique suivant</a>{% endif %}
-        </div>
+
+    <section class="section" aria-labelledby="history-title">
+        <h2 id="history-title">Historique des prêts</h2>
+        {% if history %}
+            <div class="table-wrap" role="region" aria-labelledby="history-title" tabindex="0">
+                <table>
+                    <thead><tr><th scope="col">Œuvre</th><th scope="col">Clôturé le</th><th scope="col">Motif</th><th scope="col">Pénalité</th></tr></thead>
+                    <tbody>
+                        {% for loan in history %}
+                            <tr>
+                                <th scope="row">{{ loan.copy.edition.work.title }}</th>
+                                <td>{{ dateTime(loan.closedAt) }}</td>
+                                <td>{{ {returned: 'Rendu', lost: 'Perdu', damaged: 'Abîmé'}[loan.outcome] }}</td>
+                                <td class="mono">{{ (loan.penaltyCents / 100)|number_format(2, ',', ' ') }} MAD</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}<p class="empty">Aucun prêt clôturé sur cette page.</p>{% endif %}
+        {% if page > 1 or more %}
+            <nav class="pagination" aria-label="Pagination de l’historique">
+                {% if page > 1 %}<a class="page-link" href="{{ path('member_dashboard', {historique: page - 1}) }}">Historique précédent</a>{% endif %}
+                {% if more %}<a class="page-link" href="{{ path('member_dashboard', {historique: page + 1}) }}">Historique suivant</a>{% endif %}
+            </nav>
+        {% endif %}
     </section>
 {% endblock %}

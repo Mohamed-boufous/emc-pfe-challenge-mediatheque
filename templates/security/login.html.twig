@@ -1,15 +1,22 @@
 {% extends 'base.html.twig' %}
 {% block title %}Connexion{% endblock %}
 {% block body %}
-    <section class="panel narrow">
-        <p class="overline">Accès au réseau</p>
-        <h1>Connexion</h1>
-        {% if failed %}<p class="notice error" role="alert">Identifiants incorrects ou tentative temporairement bloquée.</p>{% endif %}
-        <form method="post" class="stack">
-            <label>Adresse de connexion <input type="email" name="_username" value="{{ identifier }}" autocomplete="username" required></label>
-            <label>Mot de passe <input type="password" name="_password" autocomplete="current-password" required></label>
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-            <button type="submit">Se connecter</button>
-        </form>
-    </section>
+    <div class="auth-layout">
+        <header>
+            <p class="eyebrow">Accès au réseau</p>
+            <h1 class="hero-title">Connexion</h1>
+            <p class="lead">Connectez-vous pour réserver une œuvre, suivre vos prêts ou accéder aux outils du guichet.</p>
+            <a class="back-link" href="{{ path('catalog') }}">Retour au catalogue</a>
+        </header>
+        <section class="auth-card" aria-labelledby="credentials-title">
+            <h2 id="credentials-title">Vos identifiants</h2>
+            {% if failed %}<p class="notice error" role="alert">Identifiants incorrects ou connexion temporairement bloquée.</p>{% endif %}
+            <form method="post" class="stack">
+                <label class="field"><span>Adresse de connexion</span><input type="email" name="_username" value="{{ identifier }}" autocomplete="username" required></label>
+                <label class="field"><span>Mot de passe</span><input type="password" name="_password" autocomplete="current-password" required></label>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <button class="btn" type="submit">Se connecter</button>
+            </form>
+        </section>
+    </div>
 {% endblock %}

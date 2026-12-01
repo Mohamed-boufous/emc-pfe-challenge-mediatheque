@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+{% set heading = {403: 'Accès réservé', 404: 'Page introuvable'}[status_code] ?? 'Page indisponible' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block body %}
+    <section class="error-page">
+        <p class="error-code">Erreur {{ status_code }}</p>
+        <h1 class="hero-title">{{ heading }}</h1>
+        {% if status_code == 403 %}
+            <p class="lead">Votre compte n’a pas accès à cette page.</p>
+        {% elseif status_code == 404 %}
+            <p class="lead">Cette page n’existe pas ou a changé d’adresse.</p>
+        {% else %}
+            <p class="lead">Le réseau de médiathèques n’a pas pu afficher cette page. Réessayez dans quelques instants.</p>
+        {% endif %}
+        <a class="btn" href="{{ path('catalog') }}">Retour au catalogue</a>
+    </section>
+{% endblock %}
