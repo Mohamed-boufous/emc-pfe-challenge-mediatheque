@@ -407,6 +407,15 @@ tbody tr:hover { background: var(--surface-2); }
 td .btn, td form { margin-block: 0.1rem; }
 .cell-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; }
 
+/* Guichet */
+.desk-primary { border-color: var(--accent); }
+.desk-primary, .desk-section { scroll-margin-top: var(--space-10); }
+.desk-table { min-width: 42rem; }
+.desk-table th[scope="row"] { min-width: 9rem; }
+.secondary-action { margin-top: var(--space-2); }
+.transfer-list { list-style: none; }
+.transfer-list li + li { padding-top: var(--space-3); border-top: 1px solid var(--line); }
+
 /* Statistiques */
 .stat-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 .metric { margin: 0; font-size: clamp(2.5rem, 5vw, 3rem); font-weight: 650; line-height: 1; letter-spacing: -0.03em; color: var(--text); }
