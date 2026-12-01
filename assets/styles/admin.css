@@ -1,0 +1,120 @@
+@import '@fontsource-variable/manrope';
+
+/* Thème sombre du back-office EasyAdmin, aligné sur le site public. */
+.ea {
+    color-scheme: dark;
+    --font-family-base: 'Manrope Variable', 'Segoe UI', sans-serif;
+    --bs-body-font-family: 'Manrope Variable', 'Segoe UI', sans-serif;
+
+    --color-primary: #ff8a3d;
+    --color-primary-dark: #ffb27a;
+    --link-color: #ff8a3d;
+    --link-hover-color: #ffb27a;
+
+    --body-bg: #000000;
+    --text-color: #ffffff;
+    --text-primary-color: #ffffff;
+
+    --gray-50: #141414;
+    --gray-100: #1b1b1b;
+    --gray-200: #262626;
+    --gray-300: #333333;
+    --gray-400: #6b6b6b;
+    --gray-500: #8f8c87;
+    --gray-600: #b5b2ad;
+    --gray-700: #d6d3ce;
+    --gray-800: #e9e7e3;
+    --gray-900: #ffffff;
+
+    --sidebar-bg: #0a0a0a;
+    --content-search-input-bg: #101010;
+    --table-hover-cell-bg: #1b1b1b;
+    --table-selected-cell-bg: #262626;
+    --form-control-bg: #101010;
+    --modal-bg: #101010;
+    --modal-header-bg: #141414;
+    --modal-footer-bg: #141414;
+    --dropdown-bg: #141414;
+    --dropdown-toggle-bg: #101010;
+    --dropdown-link-hover-bg: #1f1f1f;
+    --button-secondary-bg: #141414;
+    --button-secondary-color: #ffffff;
+    --button-secondary-border-color: #333333;
+    --button-secondary-hover-bg: #1f1f1f;
+    --button-secondary-active-bg: #262626;
+}
+
+.ea body,
+body.ea { background: #000; color: #fff; }
+
+/* Barre latérale et en-tête */
+.ea .main-header { background: #000; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+.ea .sidebar { border-right: 1px solid rgba(255, 255, 255, 0.1); }
+.ea .sidebar .menu-item-active,
+.ea .sidebar .menu-item:hover { color: #ff8a3d; background: rgba(255, 138, 61, 0.1); }
+.ea .sidebar .menu-item-active .menu-item-icon { color: #ff8a3d; }
+.ea .sidebar a { color: #d6d3ce; }
+
+/* Boutons : aplats, sans dégradé */
+.ea .btn-primary {
+    --button-primary-bg: #ff8a3d;
+    --button-primary-hover-bg: #ffb27a;
+    --button-primary-active-bg: #ffb27a;
+    --button-primary-color: #000;
+    --button-primary-hover-color: #000;
+    --button-primary-active-color: #000;
+    --button-primary-border-color: #ff8a3d;
+    --button-primary-icon-color: #000;
+    background: #ff8a3d;
+    border-color: #ff8a3d;
+    color: #000;
+    font-weight: 700;
+}
+.ea .btn-primary:hover,
+.ea .btn-primary:focus,
+.ea .btn-primary:active { background: #ffb27a; border-color: #ffb27a; color: #000; }
+.ea .btn-secondary {
+    background: #141414;
+    border-color: #333333;
+    color: #fff;
+}
+.ea .btn-secondary:hover { background: #1f1f1f; border-color: #ff8a3d; color: #fff; }
+.ea .btn-danger { background: #b33a3a; border-color: #b33a3a; color: #fff; font-weight: 700; }
+
+/* Contenus, tableaux et formulaires */
+.ea .content-wrapper { background: #000; }
+.ea .content-panel { background: #101010; border-color: rgba(255, 255, 255, 0.14); }
+.ea .datagrid,
+.ea .table { color: #e9e7e3; }
+.ea .datagrid thead th,
+.ea .table thead th { background: #101010; color: #a3a09b; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.6875rem; }
+.ea .datagrid tbody tr:hover td,
+.ea .table tbody tr:hover td { background: #1b1b1b; }
+.ea .datagrid td,
+.ea .datagrid th,
+.ea .table td,
+.ea .table th { border-color: rgba(255, 255, 255, 0.1); }
+.ea .form-control,
+.ea .form-select { background: #101010; border-color: #3a3a3a; color: #fff; }
+.ea .form-control::placeholder { color: #8f8c87; }
+.ea .form-control:focus,
+.ea .form-select:focus { background: #181818; border-color: #ff8a3d; box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.3); color: #fff; }
+.ea .form-label,
+.ea .form-group label,
+.ea .form-widget label { color: #e9e7e3; }
+.ea .form-help,
+.ea .form-text { color: #a3a09b; }
+.ea .field-collection-item { background: #141414; border-color: rgba(255, 255, 255, 0.14); }
+.ea .badge { border: 1px solid rgba(255, 255, 255, 0.2); color: #e9e7e3; }
+.ea .badge-success { background: rgba(255, 138, 61, 0.15); color: #ffb27a; }
+.ea .text-muted { color: #a3a09b !important; }
+.ea a:not(.btn) { color: #ff8a3d; }
+.ea a:not(.btn):hover { color: #ffb27a; }
+.ea .pagination .page-link { background: #101010; border-color: #333; color: #d6d3ce; }
+.ea .pagination .page-item.active .page-link { background: #ff8a3d; border-color: #ff8a3d; color: #000; font-weight: 700; }
+.ea .dropdown-menu { background: #141414; border-color: #333; }
+.ea .dropdown-item { color: #e9e7e3; }
+.ea .dropdown-item:hover { background: #1f1f1f; color: #fff; }
+.ea .alert-success { background: rgba(255, 138, 61, 0.12); border-color: rgba(255, 138, 61, 0.5); color: #ffd9bf; }
+.ea .alert-danger { background: #1a0e0e; border-color: #5a2323; color: #ff8a8a; }
+.ea .modal-content { background: #101010; border-color: rgba(255, 255, 255, 0.16); color: #fff; }

@@ -1,0 +1,20 @@
+{% macro cover(url, title) %}
+    <div class="work-cover">
+        {% if url %}
+            <img src="{{ url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+        {% else %}
+            <span aria-hidden="true">{{ title|slice(0, 1)|upper }}</span>
+        {% endif %}
+    </div>
+{% endmacro %}
+
+{% macro availability(count) %}
+    <span class="availability {{ count > 0 ? 'availability--in' : 'availability--out' }}">{{ count > 0 ? count ~ ' en rayon' : 'Aucun en rayon' }}</span>
+{% endmacro %}
+
+{% macro empty(title, text) %}
+    <div class="empty" role="status">
+        <strong>{{ title }}</strong>
+        <p>{{ text }}</p>
+    </div>
+{% endmacro %}

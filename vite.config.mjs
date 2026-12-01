@@ -5,7 +5,10 @@ export default defineConfig({
   build: {
     outDir: 'public/build',
     rolldownOptions: {
-      input: { app: 'assets/styles/app.css' },
+      input: {
+        app: 'assets/styles/app.css',
+        admin: 'assets/styles/admin.css',
+      },
       output: { assetFileNames: '[name][extname]' },
     },
   },

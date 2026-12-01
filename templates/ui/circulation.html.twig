@@ -1,16 +1,17 @@
 {% macro dateTime(value) %}{{ value|date('d/m/Y à H:i', 'Africa/Casablanca') }}{% endmacro %}
 
 {% macro condition(goodLabel) %}
-    <label>État <select name="condition" required><option value="good">{{ goodLabel }}</option><option value="damaged">Abîmé</option><option value="lost">Perdu</option></select></label>
+    <label class="field"><span>État</span><select name="condition" required><option value="good">{{ goodLabel }}</option><option value="damaged">Abîmé</option><option value="lost">Perdu</option></select></label>
 {% endmacro %}
 
 {% macro hold(reservation, now) %}
     {% if reservation.outcome is not null %}
-        {{ {collected: 'Retirée', cancelled: 'Annulée', expired: 'Expirée'}[reservation.outcome] }}
+        <span class="badge">{{ {collected: 'Retirée', cancelled: 'Annulée', expired: 'Expirée'}[reservation.outcome] }}</span>
     {% elseif reservation.expiresAt and reservation.expiresAt <= now %}
-        Mise de côté expirée
+        <span class="badge badge--late">Mise de côté expirée</span>
     {% elseif reservation.heldCopy %}
-        <span class="badge good">À retirer</span> {{ reservation.heldCopy.site.name }}<br>Avant le {{ _self.dateTime(reservation.expiresAt) }}
+        <span class="badge badge--ready">À retirer</span>
+        <span class="small">{{ reservation.heldCopy.site.name }}<br>Avant le {{ _self.dateTime(reservation.expiresAt) }}</span>
     {% else %}
         <span class="badge">En attente</span>
     {% endif %}

@@ -3,32 +3,56 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="Catalogue, prêts et réservations du réseau de médiathèques.">
     <title>{% block title %}Médiathèques{% endblock %} · EMC</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/build/app.css">
 </head>
 <body>
     <a class="skip" href="#main">Aller au contenu</a>
-    <header class="top"><nav class="frame nav" aria-label="Navigation principale">
-        <a class="brand" href="/"><span aria-hidden="true">▤</span> Médiathèques</a>
-        {% if is_granted('ROLE_LIBRARIAN') %}
-            <a href="{{ path('staff') }}">Circulation</a>
-            <a href="{{ path('staff_reports') }}">Statistiques</a>
-            <a href="{{ path('admin') }}">Administration</a>
-        {% endif %}
-        {% if is_granted('ROLE_MEMBER') %}<a href="{{ path('member_dashboard') }}">Mes emprunts</a>{% endif %}
-        {% block navigation %}{% endblock %}
-        {% if app.user %}
-            <form action="{{ path('logout') }}" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button class="quiet">Déconnexion</button></form>
-        {% else %}
-            <a class="quiet" href="{{ path('login') }}">Connexion</a>
-        {% endif %}
-    </nav></header>
-    <main class="frame" id="main">
+    {% set current = app.request.attributes.get('_route') %}
+    <header class="site-header">
+        <nav class="frame topbar" aria-label="Navigation principale">
+            <a class="brand" href="{{ path('catalog') }}"><span class="brand-mark" aria-hidden="true"></span>Médiathèques</a>
+            <div class="nav-links">
+                {% if is_granted('ROLE_LIBRARIAN') %}
+                    <a class="nav-link {{ current == 'staff' ? 'is-active' }}" href="{{ path('staff') }}" {{ current == 'staff' ? 'aria-current="page"' }}>Circulation</a>
+                    <a class="nav-link {{ current == 'staff_reports' ? 'is-active' }}" href="{{ path('staff_reports') }}" {{ current == 'staff_reports' ? 'aria-current="page"' }}>Statistiques</a>
+                    <a class="nav-link {{ current starts with 'admin' ? 'is-active' }}" href="{{ path('admin') }}" {{ current starts with 'admin' ? 'aria-current="page"' }}>Administration</a>
+                {% endif %}
+                {% if is_granted('ROLE_MEMBER') %}
+                    <a class="nav-link {{ current == 'member_dashboard' ? 'is-active' }}" href="{{ path('member_dashboard') }}" {{ current == 'member_dashboard' ? 'aria-current="page"' }}>Mes emprunts</a>
+                {% endif %}
+                {% block navigation %}{% endblock %}
+            </div>
+            <div class="account">
+                {% if app.user %}
+                    <span class="account-name">{{ app.user.name }}</span>
+                    <form action="{{ path('logout') }}" method="post">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                        <button class="btn btn-ghost btn-sm">Déconnexion</button>
+                    </form>
+                {% else %}
+                    <a class="btn btn-secondary btn-sm" href="{{ path('login') }}">Connexion</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    <main class="frame page" id="main">
         {% for kind, messages in app.flashes %}
-            {% for message in messages %}<p class="notice {{ kind }}" role="status">{{ message }}</p>{% endfor %}
+            {% for message in messages %}<p class="notice {{ kind == 'error' ? 'error' }}" role="status">{{ message }}</p>{% endfor %}
         {% endfor %}
         {% block body %}{% endblock %}
     </main>
-    <footer class="frame footer">Réseau de médiathèques · Challenge PFE EMC</footer>
+    <footer class="site-footer">
+        <div class="frame">
+            <span>Réseau de médiathèques · Challenge PFE EMC</span>
+            <nav aria-label="Liens de pied de page">
+                <a href="{{ path('catalog') }}">Catalogue</a>
+                <a href="{{ path('login') }}">Connexion</a>
+            </nav>
+        </div>
+    </footer>
 </body>
 </html>

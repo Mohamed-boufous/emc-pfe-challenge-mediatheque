@@ -11,6 +11,7 @@ use App\Entity\Site;
 use App\Entity\User;
 use App\Entity\Work;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
@@ -32,6 +33,11 @@ final class DashboardController extends AbstractDashboardController
     public function configureDashboard(): Dashboard
     {
         return Dashboard::new()->setTitle('Médiathèques — administration')->disableDarkMode();
+    }
+
+    public function configureAssets(): Assets
+    {
+        return Assets::new()->addCssFile('/build/admin.css');
     }
 
     public function configureMenuItems(): iterable
