@@ -1,0 +1,35 @@
+{% extends '@EasyAdmin/layout.html.twig' %}
+
+{% macro logout() %}
+    <form method="post" action="{{ path('logout') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+        <button class="btn btn-secondary" type="submit">Déconnexion</button>
+    </form>
+{% endmacro %}
+
+{% block head_metas %}
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#000000">
+    {% guard function csp_nonce %}
+        <meta name="csp-nonce" content="{{ csp_nonce('style') }}">
+    {% endguard %}
+{% endblock %}
+
+{% block responsive_header %}
+    <twig:ea:Button type="button" isInvisible icon="internal:menu-bars" id="navigation-toggler" aria-label="Navigation de l’administration"></twig:ea:Button>
+    <div id="responsive-header-logo" class="text-truncate">
+        <a class="responsive-logo" href="{{ path(ea.dashboardRouteName) }}">Médiathèques</a>
+    </div>
+    {{ _self.logout() }}
+{% endblock %}
+
+{% block header_custom_menu %}
+    <div class="admin-account">
+        <span>{{ app.user.name }}</span>
+        {{ _self.logout() }}
+    </div>
+{% endblock %}
+
+{% block settings_dropdown_wrapper %}{% endblock %}

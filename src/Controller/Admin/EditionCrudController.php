@@ -15,9 +15,15 @@ final class EditionCrudController extends CatalogCrudController
 {
     public static function getEntityFqcn(): string { return Edition::class; }
 
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud->setEntityLabelInSingular('Édition')->setEntityLabelInPlural('Éditions');
+    }
+
     public function configureFields(string $pageName): iterable
     {
-        yield AssociationField::new('work', 'Œuvre')->setDisabled($pageName === Crud::PAGE_EDIT);
+        yield AssociationField::new('work', 'Œuvre')->setDisabled($pageName === Crud::PAGE_EDIT)
+            ->setFormTypeOption('attr.aria-label', 'Œuvre');
         yield TextField::new('isbn', 'ISBN-13')->setRequired(false);
         yield TextField::new('publisher', 'Éditeur')->setRequired(false);
         yield CollectionField::new('contributions', 'Contributeurs')->hideOnIndex()

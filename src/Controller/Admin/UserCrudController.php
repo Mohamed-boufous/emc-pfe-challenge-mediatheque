@@ -24,6 +24,11 @@ final class UserCrudController extends CatalogCrudController
 
     public static function getEntityFqcn(): string { return User::class; }
 
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud->setEntityLabelInSingular('Compte')->setEntityLabelInPlural('Comptes');
+    }
+
     public function configureActions(Actions $actions): Actions
     {
         return parent::configureActions($actions)->setPermission('index', User::ADMIN)
@@ -36,8 +41,9 @@ final class UserCrudController extends CatalogCrudController
         yield EmailField::new('email', 'Adresse de connexion');
         yield ChoiceField::new('role', 'Rôle')->setChoices([
             'Adhérent' => User::MEMBER, 'Bibliothécaire' => User::LIBRARIAN, 'Administrateur' => User::ADMIN,
-        ]);
-        yield AssociationField::new('plan', 'Formule')->setRequired(false);
+        ])->setFormTypeOption('attr.aria-label', 'Rôle');
+        yield AssociationField::new('plan', 'Formule')->setRequired(false)
+            ->setFormTypeOption('attr.aria-label', 'Formule');
 
         $new = $pageName === Crud::PAGE_NEW;
         $constraints = [new Assert\Length(min: 12, max: 128)];

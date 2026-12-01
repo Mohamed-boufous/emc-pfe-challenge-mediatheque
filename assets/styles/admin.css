@@ -1,8 +1,8 @@
 @import '@fontsource-variable/manrope';
 
 /* Thème sombre du back-office EasyAdmin, aligné sur le site public. */
-.ea {
-    color-scheme: dark;
+body.ea {
+    color-scheme: dark !important;
     --font-family-base: 'Manrope Variable', 'Segoe UI', sans-serif;
     --bs-body-font-family: 'Manrope Variable', 'Segoe UI', sans-serif;
 
@@ -12,8 +12,12 @@
     --link-hover-color: #ffb27a;
 
     --body-bg: #000000;
+    --content-bg: #000000;
     --text-color: #ffffff;
     --text-primary-color: #ffffff;
+    --text-secondary-color: #d6d3ce;
+    --text-muted: #a3a09b;
+    --text-on-primary: #000000;
 
     --gray-50: #141414;
     --gray-100: #1b1b1b;
@@ -27,7 +31,19 @@
     --gray-900: #ffffff;
 
     --sidebar-bg: #0a0a0a;
+    --sidebar-logo-color: #ffffff;
+    --sidebar-menu-color: #d6d3ce;
+    --sidebar-menu-icon-color: #a3a09b;
+    --sidebar-menu-active-item-color: #ff8a3d;
+    --sidebar-menu-active-item-bg: #25160d;
+    --responsive-header-bg: #101010;
+    --responsive-header-logo-color: #fff;
+    --responsive-table-label-color: #a3a09b;
     --content-search-input-bg: #101010;
+    --table-cell-color: #e9e7e3;
+    --table-thead-color: #a3a09b;
+    --table-thead-sorted-color: #ffffff;
+    --table-thead-sorted-marker-color: #ff8a3d;
     --table-hover-cell-bg: #1b1b1b;
     --table-selected-cell-bg: #262626;
     --form-control-bg: #101010;
@@ -42,18 +58,16 @@
     --button-secondary-border-color: #333333;
     --button-secondary-hover-bg: #1f1f1f;
     --button-secondary-active-bg: #262626;
+    --button-focus-outline-color: #ffb27a;
 }
 
-.ea body,
 body.ea { background: #000; color: #fff; }
 
 /* Barre latérale et en-tête */
-.ea .main-header { background: #000; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
-.ea .sidebar { border-right: 1px solid rgba(255, 255, 255, 0.1); }
-.ea .sidebar .menu-item-active,
-.ea .sidebar .menu-item:hover { color: #ff8a3d; background: rgba(255, 138, 61, 0.1); }
-.ea .sidebar .menu-item-active .menu-item-icon { color: #ff8a3d; }
-.ea .sidebar a { color: #d6d3ce; }
+.ea .admin-account { display: flex; align-items: center; gap: 0.75rem; color: var(--text-secondary-color); }
+.ea .responsive-header { justify-content: space-between; gap: 0.5rem; }
+.ea .responsive-logo { color: var(--responsive-header-logo-color); }
+.ea :focus-visible { outline: 2px solid #ffb27a; outline-offset: 2px; }
 
 /* Boutons : aplats, sans dégradé */
 .ea .btn-primary {
@@ -90,15 +104,20 @@ body.ea { background: #000; color: #fff; }
 .ea .table thead th { background: #101010; color: #a3a09b; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.6875rem; }
 .ea .datagrid tbody tr:hover td,
 .ea .table tbody tr:hover td { background: #1b1b1b; }
+.ea .datagrid :is(.field-association, .field-email) > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+}
 .ea .datagrid td,
 .ea .datagrid th,
 .ea .table td,
 .ea .table th { border-color: rgba(255, 255, 255, 0.1); }
 .ea .form-control,
-.ea .form-select { background: #101010; border-color: #3a3a3a; color: #fff; }
+.ea .form-select { background-color: #101010; border-color: #6b6b6b; color: #fff; }
 .ea .form-control::placeholder { color: #8f8c87; }
 .ea .form-control:focus,
-.ea .form-select:focus { background: #181818; border-color: #ff8a3d; box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.3); color: #fff; }
+.ea .form-select:focus { background-color: #181818; border-color: #ff8a3d; box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.3); color: #fff; }
 .ea .form-label,
 .ea .form-group label,
 .ea .form-widget label { color: #e9e7e3; }
@@ -108,8 +127,6 @@ body.ea { background: #000; color: #fff; }
 .ea .badge { border: 1px solid rgba(255, 255, 255, 0.2); color: #e9e7e3; }
 .ea .badge-success { background: rgba(255, 138, 61, 0.15); color: #ffb27a; }
 .ea .text-muted { color: #a3a09b !important; }
-.ea a:not(.btn) { color: #ff8a3d; }
-.ea a:not(.btn):hover { color: #ffb27a; }
 .ea .pagination .page-link { background: #101010; border-color: #333; color: #d6d3ce; }
 .ea .pagination .page-item.active .page-link { background: #ff8a3d; border-color: #ff8a3d; color: #000; font-weight: 700; }
 .ea .dropdown-menu { background: #141414; border-color: #333; }

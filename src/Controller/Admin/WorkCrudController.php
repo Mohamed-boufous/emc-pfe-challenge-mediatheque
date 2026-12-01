@@ -22,7 +22,8 @@ final class WorkCrudController extends CatalogCrudController
     public function configureFields(string $pageName): iterable
     {
         yield TextField::new('title', 'Titre');
-        yield ChoiceField::new('kind', 'Support')->setChoices(Work::KINDS);
+        yield ChoiceField::new('kind', 'Support')->setChoices(Work::KINDS)
+            ->setFormTypeOption('attr.aria-label', 'Support');
         yield TextareaField::new('summary', 'Présentation')->hideOnIndex();
     }
 }

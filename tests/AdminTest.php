@@ -50,6 +50,12 @@ final class AdminTest extends WebTestCase
 
         $client->request('GET', $router->generate('admin_user_index'));
         self::assertResponseStatusCodeSame(403);
+
+        $crawler = $client->request('GET', $router->generate('admin_work_index'));
+        $client->submit($crawler->filter('form[action="/deconnexion"]')->first()->form());
+        self::assertResponseRedirects('/');
+        $client->request('GET', '/admin');
+        self::assertResponseRedirects('http://localhost/connexion');
     }
 
     public function testAdministratorCanCreateAPlanAndAReaderWithAHashedPassword(): void
