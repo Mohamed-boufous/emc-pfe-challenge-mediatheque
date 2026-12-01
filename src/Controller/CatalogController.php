@@ -17,14 +17,13 @@ final class CatalogController extends AbstractController
     public function index(Request $request, Catalog $catalog): Response
     {
         $term = mb_substr(trim($request->query->getString('q')), 0, 100);
-        $kinds = Work::KINDS;
-        $selected = array_values(array_filter(
-            explode(',', $request->query->getString('type')),
-            static fn (string $kind): bool => in_array($kind, $kinds, true),
-        ));
+        $kind = $request->query->getString('type');
+        if (!in_array($kind, Work::KINDS, true)) {
+            $kind = '';
+        }
 
-        return $this->render('catalog/index.html.twig', $catalog->search($term, $selected, $request->query->getInt('page', 1)) + [
-            'term' => $term, 'selected' => $selected, 'kinds' => $kinds, 'labels' => array_flip($kinds),
+        return $this->render('catalog/index.html.twig', $catalog->search($term, $kind, $request->query->getInt('page', 1)) + [
+            'term' => $term, 'kind' => $kind, 'kinds' => Work::KINDS, 'labels' => array_flip(Work::KINDS),
         ]);
     }
 

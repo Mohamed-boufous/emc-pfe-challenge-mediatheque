@@ -1,9 +1,9 @@
-{% macro cover(url, title) %}
-    <div class="work-cover">
+{% macro cover(url, label, id) %}
+    <div class="work-cover" aria-hidden="true">
         {% if url %}
             <img src="{{ url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
         {% else %}
-            <span aria-hidden="true">{{ title|slice(0, 1)|upper }}</span>
+            <div class="cover-stamp"><span>{{ label }}</span><strong>{{ '%03d'|format(id) }}</strong></div>
         {% endif %}
     </div>
 {% endmacro %}

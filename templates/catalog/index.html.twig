@@ -2,24 +2,35 @@
 {% from 'ui/elements.html.twig' import cover, availability, empty %}
 {% block title %}Catalogue public{% endblock %}
 {% block body %}
-    <header class="hero">
-        <p class="eyebrow">Réseau de médiathèques</p>
-        <h1 class="hero-title">Explorez le catalogue</h1>
-        <p class="lead">Livres, bandes dessinées et DVD de deux médiathèques. Vérifiez la disponibilité, ouvrez une fiche et réservez l’œuvre qui vous intéresse.</p>
+    <header class="catalog-hero">
+        <div>
+            <p class="eyebrow">Réseau de médiathèques</p>
+            <h1 class="hero-title">Explorez <span>le catalogue</span></h1>
+            <p class="lead">Retrouvez les livres, BD et DVD du réseau. Vérifiez où ils sont disponibles et réservez depuis votre espace adhérent.</p>
+        </div>
+        <svg class="catalog-art" viewBox="0 0 300 184" fill="none" aria-hidden="true" focusable="false">
+            <path d="M16 164h268M16 173h268M32 20v144m236-144v144" stroke="currentColor" opacity=".3"/>
+            <path d="M54 50h38v114H54zm45-23h51v137H99z" stroke="currentColor" stroke-width="2"/>
+            <path d="M63 63h20m-20 9h20m28 74h27M111 45h27m-27 10h27" stroke="currentColor" opacity=".65"/>
+            <path d="M157 164l9-116 48 4-8 112z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="2"/>
+            <path d="M177 65l26 2m-27 9 26 2m-18 38 7-7 7 7-7 7z" stroke="currentColor"/>
+            <circle cx="234" cy="123" r="24" stroke="currentColor" stroke-width="2"/>
+            <circle cx="234" cy="123" r="5" stroke="currentColor"/>
+        </svg>
     </header>
 
     <section class="search-panel" aria-label="Recherche dans le catalogue">
         <form class="search" action="{{ path('catalog') }}" method="get" role="search">
-            {% if selected %}<input type="hidden" name="type" value="{{ selected|join(',') }}">{% endif %}
+            {% if kind %}<input type="hidden" name="type" value="{{ kind }}">{% endif %}
             <label class="field"><span>Titre, contributeur ou ISBN</span>
-                <input type="search" name="q" value="{{ term }}" maxlength="100" placeholder="Atlas du littoral, Camille du Rivage, 9780140328721">
+                <input type="search" name="q" value="{{ term }}" maxlength="100" placeholder="Ex. Atlas du littoral">
             </label>
             <button class="btn">Rechercher</button>
         </form>
         <nav class="chips" aria-label="Filtrer par support">
-            <a class="chip {{ selected is empty ? 'is-active' }}" href="{{ path('catalog', {q: term}) }}" {{ selected is empty ? 'aria-current="page"' }}>Tous les supports</a>
-            {% for kind in kinds %}
-                <a class="chip {{ kind in selected ? 'is-active' }}" href="{{ path('catalog', {q: term, type: kind}) }}" {{ kind in selected ? 'aria-current="page"' }}>{{ labels[kind] }}</a>
+            <a class="chip {{ kind == '' ? 'is-active' }}" href="{{ path('catalog', {q: term}) }}" {% if kind == '' %}aria-current="page"{% endif %}>Tous les supports</a>
+            {% for label, value in kinds %}
+                <a class="chip {{ value == kind ? 'is-active' }}" href="{{ path('catalog', {q: term, type: value}) }}" {% if value == kind %}aria-current="page"{% endif %}>{{ label }}</a>
             {% endfor %}
         </nav>
     </section>
@@ -29,10 +40,10 @@
         {% if pages > 1 %}<span class="muted small">Page {{ page }} sur {{ pages }}</span>{% endif %}
     </div>
 
-    <div class="work-grid">
+    {% if works %}<div class="work-grid">
         {% for work in works %}
             <article class="work-card">
-                <a href="{{ path('catalog_detail', {id: work.id}) }}" tabindex="-1" aria-hidden="true">{{ cover(work.cover_url, work.title) }}</a>
+                {{ cover(work.cover_url, labels[work.kind], work.id) }}
                 <div class="work-body">
                     <p class="work-kind">{{ labels[work.kind] }}</p>
                     <h3 class="work-title"><a href="{{ path('catalog_detail', {id: work.id}) }}">{{ work.title }}</a></h3>
@@ -40,14 +51,15 @@
                     <div class="work-foot">{{ availability(work.available) }}</div>
                 </div>
             </article>
-        {% else %}
-            {{ empty('Aucune œuvre ne correspond à cette recherche', 'Essayez un autre titre, le nom d’un contributeur ou un ISBN, puis relancez la recherche.') }}
         {% endfor %}
-    </div>
+    </div>{% else %}
+        {{ empty('Aucune œuvre ne correspond à cette recherche', 'Essayez un autre titre, le nom d’un contributeur ou un ISBN.') }}
+        {% if term or kind %}<p class="section"><a href="{{ path('catalog') }}">Réinitialiser la recherche</a></p>{% endif %}
+    {% endif %}
 
     {% if pages > 1 %}<nav class="pagination" aria-label="Pagination du catalogue">
-        {% if page > 1 %}<a class="page-link" href="{{ path('catalog', {q: term, type: selected|join(',') ?: null, page: page - 1}) }}">Page précédente</a>{% endif %}
+        {% if page > 1 %}<a class="page-link" href="{{ path('catalog', {q: term, type: kind, page: page - 1}) }}">Page précédente</a>{% endif %}
         <span class="muted small">Page {{ page }} sur {{ pages }}</span>
-        {% if page < pages %}<a class="page-link" href="{{ path('catalog', {q: term, type: selected|join(',') ?: null, page: page + 1}) }}">Page suivante</a>{% endif %}
+        {% if page < pages %}<a class="page-link" href="{{ path('catalog', {q: term, type: kind, page: page + 1}) }}">Page suivante</a>{% endif %}
     </nav>{% endif %}
 {% endblock %}

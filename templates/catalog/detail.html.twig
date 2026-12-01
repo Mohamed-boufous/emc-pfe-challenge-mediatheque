@@ -1,5 +1,4 @@
 {% extends 'base.html.twig' %}
-{% from 'ui/elements.html.twig' import cover %}
 {% block title %}{{ work.title }}{% endblock %}
 {% block body %}
     <a class="back-link" href="{{ path('catalog') }}">Retour au catalogue</a>
@@ -44,13 +43,12 @@
             {% for site in work.sites %}
                 <div class="site-row">
                     <p class="site-name">{{ site.name }} : <strong>{{ site.available }}</strong> en rayon sur {{ site.copies }}</p>
-                    <span class="site-count">{{ site.available > 0 ? 'Disponible' : 'Tout emprunté' }}</span>
                 </div>
             {% else %}
                 <p class="muted">Pas encore d’exemplaire enregistré.</p>
             {% endfor %}
 
-            <p class="small muted">Les réservations forment une file commune aux deux sites. Le lieu de retrait dépend de l’exemplaire attribué, gardé 72 heures.</p>
+            <p class="small muted">La file est commune aux deux médiathèques. Une fois l’exemplaire attribué, vous avez 72 heures pour le retirer au site indiqué.</p>
 
             {% if is_granted('ROLE_MEMBER') %}
                 <form action="{{ path('member_action', {action: 'reserver', id: work.id}) }}" method="post">
