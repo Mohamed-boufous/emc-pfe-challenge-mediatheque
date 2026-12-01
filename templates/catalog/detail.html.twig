@@ -1,38 +1,65 @@
 {% extends 'base.html.twig' %}
+{% from 'ui/elements.html.twig' import cover %}
 {% block title %}{{ work.title }}{% endblock %}
 {% block body %}
-    <header class="hero">
-        <a href="{{ path('catalog') }}">← Catalogue</a>
-        <p class="overline">{{ labels[work.kind] }}</p>
-        <h1>{{ work.title }}</h1>
-        {% if work.summary %}<p>{{ work.summary }}</p>{% endif %}
+    <a class="back-link" href="{{ path('catalog') }}">Retour au catalogue</a>
+    <header class="hero hero--compact">
+        <p class="eyebrow">{{ labels[work.kind] }}</p>
+        <h1 class="hero-title">{{ work.title }}</h1>
+        {% if work.summary %}<p class="lead">{{ work.summary }}</p>{% endif %}
     </header>
-    <div class="grid">
-        <section class="panel">
-            <h2>Exemplaires par site</h2>
-            <ul>{% for site in work.sites %}<li>{{ site.name }} : {{ site.available }} en rayon sur {{ site.copies }}</li>{% else %}<li>Pas encore d’exemplaire enregistré.</li>{% endfor %}</ul>
-            <p class="muted">Les réservations sont traitées dans leur ordre d’arrivée. Le lieu de retrait dépend de l’exemplaire attribué.</p>
+
+    <div class="detail-grid">
+        <section aria-labelledby="editions-title">
+            <div class="panel-head"><h2 id="editions-title">Éditions</h2><span class="muted small">{{ work.editions|length }} {{ work.editions|length == 1 ? 'édition' : 'éditions' }}</span></div>
+            {% set roles = {author: 'Auteur', translator: 'Traducteur', illustrator: 'Illustrateur'} %}
+            {% for edition in work.editions %}
+                <article class="edition">
+                    <div class="edition-cover">
+                        {% if edition.cover_url %}
+                            <img src="{{ edition.cover_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                        {% else %}
+                            <span aria-hidden="true">{{ work.title|slice(0, 1)|upper }}</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h3>{{ edition.publisher ?? 'Édition ' ~ loop.index }}</h3>
+                        {% if edition.isbn %}<p class="small mono muted">ISBN {{ edition.isbn }}</p>{% endif %}
+                        {% if edition.contributors %}
+                            <ul class="contributors">
+                                {% for contributor in edition.contributors %}<li>{{ contributor.name }} <span class="role">{{ roles[contributor.role] }}</span></li>{% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="small muted">Aucun contributeur renseigné.</p>
+                        {% endif %}
+                    </div>
+                </article>
+            {% else %}
+                <p class="muted">Aucune édition enregistrée pour cette œuvre.</p>
+            {% endfor %}
+        </section>
+
+        <aside class="panel" aria-labelledby="availability-title">
+            <h2 id="availability-title">Disponibilité</h2>
+            {% for site in work.sites %}
+                <div class="site-row">
+                    <p class="site-name">{{ site.name }} : <strong>{{ site.available }}</strong> en rayon sur {{ site.copies }}</p>
+                    <span class="site-count">{{ site.available > 0 ? 'Disponible' : 'Tout emprunté' }}</span>
+                </div>
+            {% else %}
+                <p class="muted">Pas encore d’exemplaire enregistré.</p>
+            {% endfor %}
+
+            <p class="small muted">Les réservations forment une file commune aux deux sites. Le lieu de retrait dépend de l’exemplaire attribué, gardé 72 heures.</p>
+
             {% if is_granted('ROLE_MEMBER') %}
                 <form action="{{ path('member_action', {action: 'reserver', id: work.id}) }}" method="post">
                     <input type="hidden" name="_token" value="{{ csrf_token('member-reserver-' ~ work.id) }}">
-                    <button>Réserver cette œuvre</button>
+                    <button class="btn">Réserver cette œuvre</button>
                 </form>
             {% elseif not app.user %}
-                <a href="{{ path('login') }}">Connectez-vous pour réserver</a>
+                <a class="btn" href="{{ path('login') }}">Se connecter pour réserver</a>
             {% endif %}
-        </section>
-        <section class="panel">
-            <h2>Éditions</h2>
-            {% set roles = {author: 'Auteur', translator: 'Traducteur', illustrator: 'Illustrateur'} %}
-            {% for edition in work.editions %}
-                <article class="title-row">
-                    {% if edition.cover_url %}<img class="cover" src="{{ edition.cover_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
-                    <div><h3>{{ edition.publisher ?? 'Édition ' ~ loop.index }}</h3>
-                        {% if edition.isbn %}<p>ISBN {{ edition.isbn }}</p>{% endif %}
-                        {% if edition.contributors %}<ul>{% for contributor in edition.contributors %}<li>{{ contributor.name }} · {{ roles[contributor.role] }}</li>{% endfor %}</ul>{% endif %}
-                    </div>
-                </article>
-            {% else %}<p>Aucune édition enregistrée.</p>{% endfor %}
-        </section>
+        </aside>
     </div>
 {% endblock %}

@@ -457,7 +457,7 @@ td .btn, td form { margin-block: 0.1rem; }
 
 /* Grands écrans */
 @media (min-width: 40rem) {
-    .search { grid-template-columns: minmax(0, 2fr) minmax(9rem, 1fr) auto; }
+    .search { grid-template-columns: minmax(0, 1fr) auto; }
     .search .btn { width: auto; }
 }
 @media (min-width: 56rem) {

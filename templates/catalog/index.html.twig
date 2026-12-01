@@ -1,38 +1,53 @@
 {% extends 'base.html.twig' %}
+{% from 'ui/elements.html.twig' import cover, availability, empty %}
 {% block title %}Catalogue public{% endblock %}
 {% block body %}
     <header class="hero">
-        <p class="overline">Réseau de médiathèques</p>
-        <h1>Explorez le catalogue</h1>
-        <p class="muted">Livres, bandes dessinées et DVD. Retrouvez les éditions et les exemplaires de nos deux sites.</p>
+        <p class="eyebrow">Réseau de médiathèques</p>
+        <h1 class="hero-title">Explorez le catalogue</h1>
+        <p class="lead">Livres, bandes dessinées et DVD de deux médiathèques. Vérifiez la disponibilité, ouvrez une fiche et réservez l’œuvre qui vous intéresse.</p>
     </header>
-    <section class="panel" aria-label="Recherche dans le catalogue">
-        <form class="search-form" action="{{ path('catalog') }}" method="get">
-            <label>Titre, contributeur ou ISBN <input type="search" name="q" value="{{ term }}" maxlength="100"></label>
-            <label>Support <select name="type"><option value="">Tous les supports</option>{% for label, value in kinds %}<option value="{{ value }}" {{ value == kind ? 'selected' }}>{{ label }}</option>{% endfor %}</select></label>
-            <button>Rechercher</button>
+
+    <section class="search-panel" aria-label="Recherche dans le catalogue">
+        <form class="search" action="{{ path('catalog') }}" method="get" role="search">
+            {% if selected %}<input type="hidden" name="type" value="{{ selected|join(',') }}">{% endif %}
+            <label class="field"><span>Titre, contributeur ou ISBN</span>
+                <input type="search" name="q" value="{{ term }}" maxlength="100" placeholder="Atlas du littoral, Camille du Rivage, 9780140328721">
+            </label>
+            <button class="btn">Rechercher</button>
         </form>
+        <nav class="chips" aria-label="Filtrer par support">
+            <a class="chip {{ selected is empty ? 'is-active' }}" href="{{ path('catalog', {q: term}) }}" {{ selected is empty ? 'aria-current="page"' }}>Tous les supports</a>
+            {% for kind in kinds %}
+                <a class="chip {{ kind in selected ? 'is-active' }}" href="{{ path('catalog', {q: term, type: kind}) }}" {{ kind in selected ? 'aria-current="page"' }}>{{ labels[kind] }}</a>
+            {% endfor %}
+        </nav>
     </section>
-    <h2>{{ total }} {{ total == 1 ? 'œuvre' : 'œuvres' }}</h2>
-    <div class="grid results">
+
+    <div class="spread">
+        <h2>{{ total }} {{ total == 1 ? 'œuvre' : 'œuvres' }}</h2>
+        {% if pages > 1 %}<span class="muted small">Page {{ page }} sur {{ pages }}</span>{% endif %}
+    </div>
+
+    <div class="work-grid">
         {% for work in works %}
-            <article class="panel">
-                <div class="title-row">
-                    {% if work.cover_url %}<img class="cover" src="{{ work.cover_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
-                    <div><p class="overline">{{ labels[work.kind] }}</p>
-                        <h3><a href="{{ path('catalog_detail', {id: work.id}) }}">{{ work.title }}</a></h3>
-                        <p><span class="badge {{ work.available > 0 ? 'good' }}">{{ work.available > 0 ? work.available ~ ' en rayon' : 'Aucun en rayon' }}</span></p>
-                    </div>
+            <article class="work-card">
+                <a href="{{ path('catalog_detail', {id: work.id}) }}" tabindex="-1" aria-hidden="true">{{ cover(work.cover_url, work.title) }}</a>
+                <div class="work-body">
+                    <p class="work-kind">{{ labels[work.kind] }}</p>
+                    <h3 class="work-title"><a href="{{ path('catalog_detail', {id: work.id}) }}">{{ work.title }}</a></h3>
+                    {% if work.summary %}<p class="work-summary">{{ work.summary }}</p>{% endif %}
+                    <div class="work-foot">{{ availability(work.available) }}</div>
                 </div>
-                {% if work.summary %}<p class="muted">{{ work.summary|length > 135 ? work.summary|slice(0, 135) ~ '…' : work.summary }}</p>{% endif %}
             </article>
         {% else %}
-            <p>Aucune œuvre ne correspond à cette recherche. <a href="{{ path('catalog') }}">Réinitialiser les filtres</a>.</p>
+            {{ empty('Aucune œuvre ne correspond à cette recherche', 'Essayez un autre titre, le nom d’un contributeur ou un ISBN, puis relancez la recherche.') }}
         {% endfor %}
     </div>
-    {% if pages > 1 %}<nav class="inline pagination" aria-label="Pagination du catalogue">
-        {% if page > 1 %}<a href="{{ path('catalog', {q: term, type: kind, page: page - 1}) }}">Page précédente</a>{% endif %}
-        <span>Page {{ page }} sur {{ pages }}</span>
-        {% if page < pages %}<a href="{{ path('catalog', {q: term, type: kind, page: page + 1}) }}">Page suivante</a>{% endif %}
+
+    {% if pages > 1 %}<nav class="pagination" aria-label="Pagination du catalogue">
+        {% if page > 1 %}<a class="page-link" href="{{ path('catalog', {q: term, type: selected|join(',') ?: null, page: page - 1}) }}">Page précédente</a>{% endif %}
+        <span class="muted small">Page {{ page }} sur {{ pages }}</span>
+        {% if page < pages %}<a class="page-link" href="{{ path('catalog', {q: term, type: selected|join(',') ?: null, page: page + 1}) }}">Page suivante</a>{% endif %}
     </nav>{% endif %}
 {% endblock %}

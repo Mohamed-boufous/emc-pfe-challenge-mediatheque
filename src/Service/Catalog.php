@@ -16,7 +16,8 @@ final class Catalog
     {
     }
 
-    public function search(string $term, string $kind, int $page): array
+    /** @param list<string> $kinds */
+    public function search(string $term, array $kinds, int $page): array
     {
         $filter = ['1 = 1'];
         $parameters = [];
@@ -30,13 +31,14 @@ final class Catalog
                 SQL;
             $parameters += ['title' => $pattern, 'isbn' => $pattern, 'name' => $pattern];
         }
-        if ($kind !== '') {
-            $filter[] = 'w.kind = :kind';
-            $parameters['kind'] = $kind;
+        if ($kinds !== []) {
+            $filter[] = 'w.kind IN (:kinds)';
+            $parameters['kinds'] = $kinds;
         }
 
         $where = implode(' AND ', $filter);
-        $total = (int) $this->db->fetchOne('SELECT COUNT(*) FROM work w WHERE '.$where, $parameters);
+        $types = $kinds !== [] ? ['kinds' => ArrayParameterType::STRING] : [];
+        $total = (int) $this->db->fetchOne('SELECT COUNT(*) FROM work w WHERE '.$where, $parameters, $types);
         $pages = max(1, (int) ceil($total / self::PAGE_SIZE));
         $page = min(max(1, $page), $pages);
         $offset = ($page - 1) * self::PAGE_SIZE;
@@ -44,6 +46,7 @@ final class Catalog
             'SELECT w.id, w.title, w.kind, w.summary, (SELECT e.cover_url FROM edition e WHERE e.work_id = w.id AND e.cover_url IS NOT NULL ORDER BY e.id LIMIT 1) AS cover_url '
             .'FROM work w WHERE '.$where.' ORDER BY w.title, w.id LIMIT '.self::PAGE_SIZE.' OFFSET '.$offset,
             $parameters,
+            $types,
         );
 
         if ($works !== []) {
