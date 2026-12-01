@@ -29,7 +29,9 @@ final class ImportController extends AbstractController
                 throw $this->createAccessDeniedException();
             }
             $raw = $input->getString('isbns');
-            $workId = $input->getInt('work') ?: null;
+            if (trim($input->getString('work')) !== '') {
+                $workId = $input->getInt('work') ?: null;
+            }
             try {
                 if (strlen($raw) > 2048) {
                     throw new RuleViolation('La saisie dépasse la longueur autorisée.');

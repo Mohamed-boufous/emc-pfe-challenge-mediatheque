@@ -63,4 +63,33 @@ final class StaffTest extends WebTestCase
         self::assertSame('damaged', $db->fetchOne('SELECT physical_state FROM copy'));
         self::assertSame('damaged', $db->fetchOne('SELECT outcome FROM loan'));
     }
+
+    public function testIsbnImportAcceptsAnEmptyWorkField(): void
+    {
+        $client = self::createClient();
+        $em = self::getContainer()->get('doctrine')->getManager();
+        DatabaseTestCase::clearTestDatabase($em);
+
+        $librarian = new User();
+        $librarian->email = 'agent@example.test';
+        $librarian->name = 'Personnel';
+        $librarian->role = User::LIBRARIAN;
+        $work = new Work();
+        $work->title = 'Atlas local';
+        $edition = new Edition();
+        $edition->work = $work;
+        $edition->isbn = '9780140328721';
+        foreach ([$librarian, $work, $edition] as $entity) {
+            $em->persist($entity);
+        }
+        $em->flush();
+        $client->loginUser($librarian);
+
+        $client->request('GET', '/gestion/import-isbn');
+        $client->submitForm('Importer', ['isbns' => "9780140328721\n000", 'work' => '']);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('tbody', 'Édition locale conservée');
+        self::assertSelectorTextContains('tbody', 'ISBN invalide');
+    }
 }
