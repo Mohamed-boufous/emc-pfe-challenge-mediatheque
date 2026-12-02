@@ -14,7 +14,7 @@
     {% set current = app.request.attributes.get('_route') %}
     <header class="site-header">
         <nav class="frame topbar" aria-label="Navigation principale">
-            <a class="brand" href="{{ path('catalog') }}" {% if current == 'catalog' %}aria-current="page"{% endif %}><img class="brand-logo" src="/media/logo-r.png" alt="" width="512" height="512">Médiathèques</a>
+            <a class="brand" href="{{ path('catalog') }}" {% if current == 'catalog' %}aria-current="page"{% endif %}><img class="brand-logo" src="/media/logo-r.png" alt="" width="64" height="64">Médiathèques</a>
             <div class="nav-links">
                 {% if is_granted('ROLE_LIBRARIAN') %}
                     <a class="nav-link {{ current == 'staff' ? 'is-active' }}" href="{{ path('staff') }}" {% if current == 'staff' %}aria-current="page"{% endif %}>Circulation</a>

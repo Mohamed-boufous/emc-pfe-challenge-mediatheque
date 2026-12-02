@@ -130,8 +130,9 @@ a:hover { color: var(--accent-strong); }
     text-decoration: none;
 }
 .brand-logo {
-    width: 2rem;
-    height: 2rem;
+    display: block;
+    width: 1.5rem;
+    height: 1.5rem;
     flex: none;
 }
 .brand:hover { color: var(--text); }
