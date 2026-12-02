@@ -121,13 +121,18 @@ a:hover { color: var(--accent-strong); }
 .brand {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: 0.3rem;
     margin-right: auto;
     color: var(--text);
     font-size: 1.0625rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     text-decoration: none;
+}
+.brand-word {
+    text-transform: uppercase;
+    font-weight: 800;
+    letter-spacing: 0.05em;
 }
 .brand-logo {
     display: block;
@@ -418,10 +423,32 @@ td .btn, td form { margin-block: 0.1rem; }
 .ranked .count { color: var(--accent); font-weight: 700; }
 
 /* Pagination */
-.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-5); color: var(--text-muted); font-size: 0.875rem; }
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+.pagination-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.pagination-gap { padding-inline: 0.25rem; color: var(--text-muted); }
 .page-link {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
     min-height: 2.5rem;
     padding: 0 var(--space-3);
     border: 1px solid var(--line);
@@ -429,8 +456,18 @@ td .btn, td form { margin-block: 0.1rem; }
     color: var(--text-soft);
     font-weight: 600;
     text-decoration: none;
+    transition: border-color var(--fast) var(--ease), color var(--fast) var(--ease), background-color var(--fast) var(--ease);
 }
-.page-link:hover { border-color: var(--accent); color: var(--text); }
+.page-link:hover { border-color: var(--accent); color: var(--text); background: var(--surface-2); }
+.page-link--step { padding-inline: var(--space-4); }
+.page-link--current {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #000000;
+    font-weight: 800;
+}
+.page-link--current:hover { background: var(--accent); color: #000000; }
+.page-link[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
 
 /* États vides */
 .empty {

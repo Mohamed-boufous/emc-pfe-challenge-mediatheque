@@ -53,8 +53,36 @@
     {% endif %}
 
     {% if pages > 1 %}<nav class="pagination" aria-label="Pagination du catalogue">
-        {% if page > 1 %}<a class="page-link" href="{{ path('catalog', {q: term, type: kind, page: page - 1}) }}">Page précédente</a>{% endif %}
-        <span class="muted small">Page {{ page }} sur {{ pages }}</span>
-        {% if page < pages %}<a class="page-link" href="{{ path('catalog', {q: term, type: kind, page: page + 1}) }}">Page suivante</a>{% endif %}
+        {% if page > 1 %}
+            <a class="page-link page-link--step" rel="prev" href="{{ path('catalog', {q: term, type: kind, page: page - 1}) }}">Précédent</a>
+        {% else %}
+            <span class="page-link page-link--step" aria-disabled="true">Précédent</span>
+        {% endif %}
+        <ul class="pagination-list">
+            {% set first = max(1, page - 2) %}
+            {% set last = min(pages, page + 2) %}
+            {% if first > 1 %}
+                <li><a class="page-link" href="{{ path('catalog', {q: term, type: kind, page: 1}) }}">1</a></li>
+                {% if first > 2 %}<li class="pagination-gap" aria-hidden="true">…</li>{% endif %}
+            {% endif %}
+            {% for number in first..last %}
+                <li>
+                    {% if number == page %}
+                        <span class="page-link page-link--current" aria-current="page">{{ number }}</span>
+                    {% else %}
+                        <a class="page-link" href="{{ path('catalog', {q: term, type: kind, page: number}) }}">{{ number }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+            {% if last < pages %}
+                {% if last < pages - 1 %}<li class="pagination-gap" aria-hidden="true">…</li>{% endif %}
+                <li><a class="page-link" href="{{ path('catalog', {q: term, type: kind, page: pages}) }}">{{ pages }}</a></li>
+            {% endif %}
+        </ul>
+        {% if page < pages %}
+            <a class="page-link page-link--step" rel="next" href="{{ path('catalog', {q: term, type: kind, page: page + 1}) }}">Suivant</a>
+        {% else %}
+            <span class="page-link page-link--step" aria-disabled="true">Suivant</span>
+        {% endif %}
     </nav>{% endif %}
 {% endblock %}
